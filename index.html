@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vở tiếng Anh</title>
-<meta name="description" content="Luyện tiếng Anh cho người Việt: 3.000 từ vựng, 85 điểm ngữ pháp, làm sai thì xem giải thích và sửa đến khi đúng.">
+<meta name="description" content="Luyện tiếng Anh cho người Việt: 3.000 từ vựng, 115 điểm ngữ pháp, làm sai thì xem giải thích và sửa đến khi đúng.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#43308f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Patrick+Hand&display=swap">
 <style>
@@ -76,6 +76,7 @@ select{min-height:44px;border:1.5px solid var(--pen);border-radius:6px;backgroun
 <main class="wrap">
 <section id="p-g">
  <div class="row" style="justify-content:space-between"><h2 id="lt">Đang tải bài học...</h2><span class="soft" id="lc"></span></div>
+ <div class="row" style="margin-top:10px"><span class="pair"><label for="gp">Phần</label><select id="gp"></select></span><button type="button" data-a="gcont">Học tiếp</button><button type="button" data-a="gmix" id="bgmix">Trộn các bài đã qua</button></div>
  <div class="les" id="les" aria-label="Chọn bài"></div>
  <button type="button" class="link" data-a="again">Làm lại bài này từ đầu</button>
 </section>
@@ -129,7 +130,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid 
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let W=[],G=[],D=[],X=[],byKey={},tab='g',S=null;
-const PER=5,GAP=[0,1,3,7,16,35,70];
+const GAP=[0,1,3,7,16,35,70];
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---------- lưu tiến độ: mỗi mục [giá trị, hạn ôn, lúc lưu], bản mới hơn thắng ---------- */
@@ -180,7 +181,7 @@ const get=(k,def)=>P.set[k]?P.set[k][0]:def;
 
 /* ---------- so câu trả lời ---------- */
 const UK={color:'colour',favorite:'favourite',behavior:'behaviour',center:'centre',theater:'theatre',meter:'metre',kilometer:'kilometre',gray:'grey',neighbor:'neighbour',neighborhood:'neighbourhood',labor:'labour',honor:'honour',humor:'humour',flavor:'flavour',jewelry:'jewellery',analyze:'analyse',program:'programme',defense:'defence',offense:'offence',license:'licence',organise:'organize',recognise:'recognize',realise:'realize',apologise:'apologize',tire:'tyre',practice:'practise',judgment:'judgement',colored:'coloured',traveler:'traveller'};
-const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bcan't\b|\bcan not\b/g,'cannot').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/\bi'm\b/g,'i am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\b(it|he|she|that|there|what|who|where)'s\b/g,'$1 is').replace(/\blet's\b/g,'let us').replace(/[^a-z0-9' -]/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bcan't\b|\bcan not\b/g,'cannot').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/\bi'm\b/g,'i am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d better\b/g,' had better').replace(/'d (rather|like)\b/g,' would $1').replace(/\b(it|he|she|that|there|what|who|where)'s\b/g,'$1 is').replace(/\blet's\b/g,'let us').replace(/[^a-z0-9' -]/g,' ').replace(/\s+/g,' ').trim();
 const marks=(mine,right)=>{ // gạch từ thừa, đánh dấu chỗ thiếu
  const a=norm(mine).split(' ').filter(Boolean),b=norm(right).split(' '),n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -221,9 +222,26 @@ function kin(w){
 /* ---------- bài học ---------- */
 // mã bài cố định để tiến độ đã lưu không lệch khi thêm bài
 const LID=['N1','N2','L1','L2','L3','L4','L5','L6','L7','L8','L9','N3','L10','L11','N4','L12','L13'];
-const lessons=()=>LID.length,doneL=n=>P.les[LID[n]]?.[0]===1,openL=n=>n===0||doneL(n)||doneL(n-1);
-const curL=()=>{for(let i=0;i<lessons();i++)if(!doneL(i))return i;return 0};
-const startL=n=>{const q=[];for(let i=n*PER*2;i<Math.min(X.length,(n+1)*PER*2);i+=2)q.push(i);const odd=q.map(i=>i+1);begin({t:'g',mode:'les',n},[...q,...odd])};
+const PARTS=[['A','Kiến thức cơ bản (A1-A2-B1)'],['B','Luyện thêm cơ bản'],['C','Nâng cao (B1-B2)'],['D','Sửa lỗi trong câu 3.000 từ'],['E','Sắp xếp câu 3.000 từ']];
+let LES=[]; // mỗi bài: {id, part, no, name, q, ts}
+function buildLes(){
+ const gi=Object.fromEntries(G.map((g,i)=>[g[1],i])),by=G.map(()=>[[],[],[]]);
+ X.forEach((x,k)=>{const b=by[k<170?k>>1:gi[x[3]]],round=b.findIndex(a=>a.length<2);if(round>=0)b[round].push(k)});
+ const out=[],nm=a=>[...new Set(a.map(i=>G[i][0]))].join(', '),add=(part,id,name,q,ts)=>{if(q.length)out.push({id,part,no:out.filter(l=>l.part===part).length+1,name,q,ts})};
+ const qs=(ix,rd)=>[...ix.map(i=>by[i][rd][0]),...ix.map(i=>by[i][rd][1])].filter(k=>k!==undefined),five=n=>[0,1,2,3,4].map(i=>n*5+i);
+ LID.forEach((id,n)=>add('A',id,nm(five(n)),qs(five(n),0)));
+ LID.forEach((id,n)=>add('B','R'+id,nm(five(n)),qs(five(n),1)));
+ for(const rd of[0,1])for(let n=17;n*5<G.length;n++)add('C',(rd?'D':'C')+(n-16),nm(five(n))+(rd?' (luyện thêm)':''),qs(five(n),rd));
+ const pool={};for(const w of W)for(const t of new Set(breaks(w[5]).map(b=>b[1])))(pool[t]=pool[t]||[]).push(w[0]+'|f');
+ const order=Object.keys(pool).filter(t=>pool[t].length>=8).sort((a,b)=>pool[b].length-pool[a].length);
+ for(let i=0;i<10;i++)for(const t of order){const q=pool[t].slice(i*10,i*10+10);if(q.length>=3&&(q.length>=8||i===0||pool[t].length<30))add('D','F'+t+'-'+i,t,q,[t])}
+ for(const l of LV){const a=inLv(l).filter(canOrder).map(w=>w[0]+'|o');for(let i=0;i<6;i++)add('E','O'+l+'-'+i,'Sắp xếp câu '+l,a.slice(i*10,i*10+10))}
+ LES=out;$('gp').innerHTML=PARTS.map(([p,t])=>`<option value="${p}">${t}: ${out.filter(l=>l.part===p).length} bài`).join('')}
+const inPart=p=>LES.map((l,i)=>i).filter(i=>LES[i].part===p),doneL=n=>P.les[LES[n].id]?.[0]===1,openL=n=>LES[n].no===1||doneL(n)||doneL(n-1);
+const curL=(p=get('gp','A'))=>{const a=inPart(p);return a.find(i=>!doneL(i))??a[0]};
+const startL=n=>begin({t:'g',mode:'les',n,ts:LES[n].ts},LES[n].q);
+const startGmix=()=>{const d=LES.filter((l,i)=>doneL(i));begin({t:'g',mode:'gmix',n:curL()},shuffle([...new Set(d.filter(l=>!l.ts).flatMap(l=>l.q))]).slice(0,10))};
+
 /* ---------- bài tập từ vựng: mỗi bài 10 từ, mã câu là "từ|dạng" ----------
    t: gõ từ theo nghĩa   c: điền từ vào câu mẫu   o: sắp xếp câu   f: sửa một lỗi ngữ pháp trong câu mẫu */
 const LV=['A1','A2','B1','B2'],TEN=10,card=w=>{const c=P[w[6]][w[0]];return c&&c[0]>=0?c:undefined};
@@ -267,11 +285,8 @@ const nextSet=(l,from=-1)=>{const k=sets(l);for(let i=1;i<=k;i++){const n=(from+
 const startW=()=>{const l=get('lv','B1');startSet(l,nextSet(l))};
 const startDue=()=>begin({t:'w',mode:'due'},exOf(due().sort((x,y)=>card(x)[1]<card(y)[1]?-1:1).slice(0,15)));
 const startMix=()=>begin({t:'w',mode:'mix'},exOf(shuffle(inLv(get('lv','B1'))).slice(0,TEN)));
-// luyện thêm điểm ngữ pháp của một bài bằng câu mẫu trong 3.000 từ
-const drillPool=n=>{const ts=G.slice(n*PER,n*PER+PER).map(g=>g[1]);return W.filter(w=>breaks(w[5]).some(b=>ts.includes(b[1]))).map(w=>w[0]+'|f')};
-const startDrill=n=>begin({t:'g',mode:'drill',n,ts:G.slice(n*PER,n*PER+PER).map(g=>g[1])},shuffle(drillPool(n)).slice(0,10));
 const item=()=>{const k=S.q[0];if(k===undefined)return null;
- if(typeof k==='number'){const x=X[k],g=G[k>>1],right=x[1].split('^');return{kind:'g',g,right,q:x[0],vi:x[2],task:k%2?'Điền từ còn thiếu vào chỗ trống':'Câu này sai. Viết lại cho đúng',full:k%2?x[0].replace(/___( ___)*/,right[0]).replace(/ \([^)]*\)/g,''):right[0]}}
+ if(typeof k==='number'){const x=X[k],g=k<170?G[k>>1]:byT(x[3]),right=x[1].split('^');return{kind:'g',g,right,q:x[0],vi:x[2],task:k%2?'Điền từ còn thiếu vào chỗ trống':'Câu này sai. Viết lại cho đúng',full:k%2?x[0].replace(/___( ___)*/,right[0]).replace(/ \([^)]*\)/g,''):right[0]}}
  const i=k.lastIndexOf('|'),kind=k.slice(i+1),w=byKey[k.slice(0,i)],base={kind,w,full:w[5],vi:w[4]},tag=`${w[1]}: ${w[4]}`;
  if(kind==='t')return{...base,right:[w[1]],task:'Từ tiếng Anh nào có nghĩa này?'};
  if(kind==='c'){const h=hole(w);return{...base,right:[h.a],q:h.q,task:'Điền từ còn thiếu vào câu'}}
@@ -282,9 +297,9 @@ const item=()=>{const k=S.q[0];if(k===undefined)return null;
 function heads(){
  if(!G.length)return;
  const sk=streak(),nq=did(0);$('today').textContent=nq?`Hôm nay đã làm ${nq} câu. Chuỗi ${sk} ngày liên tiếp.`:sk?`Hôm nay chưa học. Làm 1 câu để giữ chuỗi ${sk} ngày.`:'Hôm nay chưa học. Làm thử câu đầu tiên nhé.';
- const n=S?.t==='g'?S.n:curL(),a=G[n*PER],names=[...new Set(G.slice(n*PER,n*PER+PER).map(g=>g[0]))];
- $('lt').textContent=`Bài ${n+1}: ${names.join(', ')}`;$('lc').textContent=`Đã qua ${[...Array(lessons()).keys()].filter(doneL).length}/${lessons()} bài`;
- $('les').innerHTML=[...Array(lessons()).keys()].map(i=>`<button type="button" data-l="${i}" class="${i===n?'on':doneL(i)?'done':''}" ${openL(i)?'':'disabled'} aria-label="Bài ${i+1}${doneL(i)?', đã qua':openL(i)?'':', chưa mở'}">${i+1}</button>`).join('');
+ const n=S?.t==='g'?S.n:curL(),L=LES[n],ids=inPart(L.part),mixed=S?.t==='g'&&S.mode==='gmix',dn=LES.filter((l,i)=>doneL(i));
+ $('lt').textContent=mixed?'Trộn các bài đã qua':`Bài ${L.no}: ${L.name}`;$('lc').textContent=`Phần này ${ids.filter(doneL).length}/${ids.length} bài · Tất cả ${dn.length}/${LES.length}`;$('gp').value=L.part;$('bgmix').disabled=!dn.some(l=>!l.ts&&l.part!=='E');
+ $('les').innerHTML=ids.map(i=>`<button type="button" data-l="${i}" class="${i===n&&!mixed?'on':doneL(i)?'done':''}" ${openL(i)?'':'disabled'} aria-label="Bài ${LES[i].no}${doneL(i)?', đã qua':openL(i)?'':', chưa mở'}">${LES[i].no}</button>`).join('');
  const learned=W.filter(card).length,l=S?.t==='w'&&S.l||get('lv','B1'),on=S?.t==='w'&&S.mode==='set'&&S.l===l?S.n:-1,nd=due().length;
  $('ws').innerHTML=`<span><b>${learned.toLocaleString('vi-VN')}</b>/ 3.000 từ đã học</span><span><b>${nd}</b>từ cần ôn</span>`;$('bdue').textContent=`Ôn từ đến hạn (${nd})`;$('bdue').disabled=!nd;
  $('wt').textContent=S?.t!=='w'?'Bài tập 3.000 từ':S.mode==='set'?`Từ vựng ${S.l}, bài ${S.n+1}`:S.mode==='due'?'Ôn từ đến hạn':`Trộn ngẫu nhiên từ ${get('lv','B1')}`;
@@ -298,7 +313,8 @@ function draw(focus=true){
  $('help').hidden=true;$('work').classList.remove('has');
  if(!it){ // xong lượt này
   const wrong=[...new Set(S.again||[])],redo=(wrong.length?`<button data-a="wrong">Làm lại ${wrong.length} câu đã sai</button>`:'')+'<button data-a="again">Làm lại bài này</button>',say=`Bạn đã tự làm đúng cả ${S.total} câu${wrong.length?`, trong đó ${wrong.length} câu phải sửa lại`:''}.`;let h,p,b;
-  if(S.mode==='les'||S.mode==='drill'){const nx=S.n+1<lessons();h=S.mode==='drill'?'Xong lượt luyện thêm!':`Qua bài ${S.n+1} rồi!`;p=say+(S.mode==='les'&&nx?` Bài ${S.n+2} đã mở.`:'');b=(nx?'<button class="main" data-a="next">Sang bài mới</button>':'')+(drillPool(S.n).length?'<button data-a="drill">Luyện thêm với câu từ 3.000 từ</button>':'')}
+  if(S.mode==='les'){const L=LES[S.n],nx=LES[S.n+1],same=nx&&nx.part===L.part;h=`Qua bài ${L.no} rồi!`;p=say+(same?` Bài ${nx.no} đã mở.`:nx?' Bạn đã tới cuối phần này.':'');b=nx?`<button class="main" data-a="next">${same?'Sang bài mới':'Sang phần tiếp theo'}</button>`:''}
+  else if(S.mode==='gmix'){h='Xong lượt ôn!';p=say;b='<button class="main" data-a="gmix">Trộn 10 câu khác</button><button data-a="gcont">Học bài mới</button>'}
   else if(S.mode==='set'){h=`Xong bài ${S.n+1} của cấp ${S.l}!`;p=say;b='<button class="main" data-a="cont">Học bài tiếp theo</button>'}
   else{h=S.total?'Xong lượt này!':'Không còn từ nào đến hạn';p=S.total?say:'Bạn có thể học tiếp bài mới.';b=`<button class="main" data-a="${S.mode==='mix'?'mix':'cont'}">${S.mode==='mix'?'Trộn 10 từ khác':'Học tiếp'}</button>`}
   c.innerHTML=`<h2>${h}</h2><p style="margin:10px 0 16px">${p}</p><div class="row">${b}${S.total?redo:''}</div>`;return}
@@ -346,12 +362,12 @@ function next(){
   if(miss)put(w[6],w[0],0,day());
   else if(k.endsWith('|t')&&(!c||c[1]&&c[1]<=day())){const b=S.again?.includes(k)?1:Math.min(GAP.length-1,(c?c[0]:1)+1);put(w[6],w[0],b,day(GAP[b]))}}
  Object.assign(S,{try:0,state:'ask',typed:'',last:'',err:'',shown:false});
- if(!S.q.length&&!S.part){if(S.mode==='les')put('les',LID[S.n],1);if(S.mode==='set')put('les',S.l+'-'+S.n,1)}
+ if(!S.q.length&&!S.part){if(S.mode==='les')put('les',LES[S.n].id,1);if(S.mode==='set')put('les',S.l+'-'+S.n,1)}
  heads();draw()}
 const act={show(){S.shown=true;const it=item();helpFor(it);feed(it);acts();$('ans').value=S.typed='';$('ans').focus()},dunno(){check(true)},say(){const it=item();speak(it.w?it.w[1]+'. '+it.full:it.full)},
  known(){const id=S.q[0].slice(0,S.q[0].lastIndexOf('|')),w=byKey[id],n=S.q.length;put(w[6],w[0],6,'');S.q=S.q.filter(k=>k.slice(0,k.lastIndexOf('|'))!==id);S.total-=n-S.q.length;if(!S.q.length)put('les',S.l+'-'+S.n,1);Object.assign(S,{try:0,state:'ask',typed:'',err:'',shown:false,touched:true});go()},
  retry(){Object.assign(S,{state:'ask',typed:'',last:'',shown:false});draw()},
- next(){startL(S.n+1);go()},drill(){startDrill(S.n);go()},
+ next(){startL(S.n+1);put('set','gp',LES[S.n].part);go()},gcont(){startL(curL(LES[S.n]?.part));go()},gmix(){startGmix();go()},
  again(){if(S.mode==='les')startL(S.n);else if(S.mode==='set')startSet(S.l,S.n,true);else{const {t,mode,n,ts,all}=S;begin({t,mode,n,ts},all)}go()},
  wrong(){const {t,mode,l,n,ts,again}=S;begin({t,mode,l,n,ts,part:true},[...new Set(again)]);go()},
  cont(){const l=S.t==='w'&&S.l||get('lv','B1');startSet(l,nextSet(l,S.mode==='set'&&!S.q.length?S.n:-1));go()},due(){startDue();go()},mix(){startMix();go()},
@@ -367,9 +383,10 @@ function show(t){
  if(S)held[S.t]=S;tab=t;scrollTo(0,0);for(const x of'gwsc'){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}
  $('work').hidden=t==='s'||t==='c';if(t==='s'){list();return}if(t==='c'){cal();return}
  if(S&&!S.touched)delete held[S.t];S=held[t]||null;if(!S)t==='g'?startL(curL()):startW();heads();draw()}
-const pack=()=>({v:3,tab,S,held});
+const pack=()=>({v:4,tab,S,held});
 function keep(){try{sessionStorage.setItem('vo-ta-cur',JSON.stringify(pack()))}catch{}}
 for(const x of'gwsc')$('t-'+x).onclick=()=>show(x);
+$('gp').onchange=e=>{put('set','gp',e.target.value);startL(curL(e.target.value));go()};
 $('les').onclick=e=>{const b=e.target.closest('[data-l]');if(b){startL(+b.dataset.l);heads();draw()}};
 $('wles').onclick=e=>{const b=e.target.closest('[data-w]');if(b){const l=$('lv').value;startSet(l,+b.dataset.w,doneW(l,+b.dataset.w));go()}};
 $('lv').onchange=e=>{put('set','lv',e.target.value);startW();heads();draw(false)};
@@ -403,10 +420,10 @@ document.addEventListener('click',e=>{
 async function boot(saved){
  try{[G,D,X,W]=await Promise.all(['grammar','glossary','exercises','words'].map(f=>fetch(f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})))}
  catch{$('card').innerHTML='<p>Không tải được dữ liệu bài học. Kiểm tra mạng rồi mở lại trang.</p>';$('save').textContent='';return}
- W.forEach(w=>byKey[w[0]]=w);$('f2').innerHTML='<option value="">Tất cả'+[...new Set(W.map(w=>w[7]))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>`<option>${esc(t)}`).join('');
+ W.forEach(w=>byKey[w[0]]=w);buildLes();$('f2').innerHTML='<option value="">Tất cả'+[...new Set(W.map(w=>w[7]))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>`<option>${esc(t)}`).join('');
  $('rt').value=get('rt','20:30');$('rd').value=get('rd','DAILY');
  let o=saved;if(!o?.tab)try{o=JSON.parse(sessionStorage.getItem('vo-ta-cur')||'null')}catch{}
- const good=s=>s&&Array.isArray(s.q)&&o.v===3&&s.q.every(k=>typeof k==='number'?X[k]:byKey[k.slice(0,k.lastIndexOf('|'))]);
+ const good=s=>s&&Array.isArray(s.q)&&o.v===4&&s.q.every(k=>typeof k==='number'?X[k]:byKey[k.slice(0,k.lastIndexOf('|'))]);
  if(o?.held)for(const k in o.held)if(good(o.held[k]))held[k]=o.held[k];if(good(o?.S)){S=o.S;held[S.t]=S}
  show(o?.tab||'g');connect()}
 $('bk').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='tien-do-tieng-anh-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('bm').textContent='Đã tạo tệp sao lưu.'};
