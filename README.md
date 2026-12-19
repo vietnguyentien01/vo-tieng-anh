@@ -1,6 +1,6 @@
 # Vở tiếng Anh
 
-Trang luyện tiếng Anh cho người Việt: 3.000 từ vựng (A1-B2), 85 điểm ngữ pháp và 170 câu luyện.
+Trang luyện tiếng Anh cho người Việt: 3.000 từ vựng (A1-B2) chia thành 301 bài, 85 điểm ngữ pháp và 170 câu luyện ngữ pháp.
 Làm sai thì trang hiện phần ngữ pháp, chú thích liên quan, và phải sửa đúng mới sang câu mới.
 
 ## Chạy trên máy
