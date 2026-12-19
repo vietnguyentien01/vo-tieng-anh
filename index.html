@@ -415,7 +415,7 @@ for(const i of['rt','rd'])$(i).onchange=()=>{put('set',i,$(i).value);cal()};
 $('ics').onclick=()=>{const u=URL.createObjectURL(new Blob([cal()],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='nhac-hoc-tieng-anh.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 document.addEventListener('visibilitychange',()=>{if(user)sync(document.visibilityState==='visible')});addEventListener('online',()=>{if(user)sync(true);else if(!fb)connect()});
 $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!DOCS.some(d=>o[d]&&typeof o[d]==='object'))throw 0;DOCS.forEach(d=>merge(P[d],o[d]));localStorage.setItem('vo-ta',JSON.stringify(P));DOCS.forEach(d=>later(d));for(const k in held)delete held[k];S=null;show(tab);if(tab==='c')heads();$('bm').textContent='Đã khôi phục tiến độ.'}catch{$('bm').textContent='Tệp này không phải tệp sao lưu của trang.'}};
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 boot();
 }</script>
 </body></html>
