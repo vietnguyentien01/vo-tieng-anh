@@ -29,11 +29,13 @@ h1{font-size:30px;line-height:1.1;font-weight:800}
 nav{display:flex;gap:4px;margin-top:14px}
 nav button{border:0;color:#fff;border-radius:8px 8px 0 0;padding:10px 16px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--pen)}
-@media(max-width:420px){nav button{padding:10px 11px;font-size:15px}}
+@media(max-width:460px){nav button{padding:10px 9px;font-size:14px;flex:auto}}
+#today{font-size:14px;margin-top:4px;opacity:.95}
 </style>
 <header><div class="wrap">
 <div class="row"><h1>Vở tiếng Anh</h1><span id="save">Đang mở vở...</span></div>
-<nav role="tablist"><button role="tab" id="t-g">Ngữ pháp</button><button role="tab" id="t-w">Từ vựng</button><button role="tab" id="t-s">Danh sách</button></nav>
+<p id="today"></p>
+<nav role="tablist"><button role="tab" id="t-g">Ngữ pháp</button><button role="tab" id="t-w">Từ vựng</button><button role="tab" id="t-s">Danh sách</button><button role="tab" id="t-c">Cài đặt</button></nav>
 </div></header>
 <style>
 main{padding-block:22px 64px}
@@ -100,8 +102,27 @@ select{min-height:44px;border:1.5px solid var(--pen);border-radius:6px;backgroun
  <p class="soft" id="cnt" style="margin-top:12px" aria-live="polite"></p>
  <div class="res" id="sr"></div><button type="button" id="more" style="margin-top:16px">Xem thêm 60 từ</button>
 </section>
-<div class="row" style="margin-top:40px"><button type="button" id="bk">Sao lưu tiến độ</button><button type="button" id="rs">Khôi phục từ tệp</button><input type="file" id="rf" accept="application/json,.json" hidden><span class="soft" id="bm" aria-live="polite"></span></div>
-<div class="row" id="rz" style="margin-top:28px"><button type="button" class="link" data-a="reset">Xóa tiến độ, học lại từ đầu</button></div>
+
+<style>
+.set{border-top:1.5px solid var(--line);padding:20px 0 26px;margin-top:18px;max-width:760px}.set p,.set ol{margin:8px 0 0}.set ol{padding-left:22px}.set li{margin:6px 0}
+.set input[type=password],.set input[type=time]{min-height:48px;border:1.5px solid var(--pen);border-radius:6px;background:var(--bg);padding:8px 12px}.set input[type=password]{flex:1 1 260px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--pen);color:var(--pen);border-radius:6px;padding:8px 16px;font-weight:700;text-decoration:none}a.btn.main{background:var(--cover);border-color:var(--cover);color:#fff}
+</style>
+<section id="p-c" hidden>
+ <h2>Sao lưu và nhắc học</h2>
+ <div class="set"><h3>Tự động sao lưu và đồng bộ</h3>
+  <div id="gon" hidden><p class="good" id="gst" aria-live="polite"></p><p class="soft">Web tự lưu sau khi bạn làm bài và tự tải về khi mở. Làm đúng các bước này trên máy khác, cùng tài khoản GitHub, là tiến độ đồng bộ sang.</p><div class="row" style="margin-top:12px"><button type="button" id="gsy">Đồng bộ ngay</button><button type="button" id="gof">Ngắt kết nối trên máy này</button></div></div>
+  <div id="goff"><p>Tiến độ được lưu vào một Gist bí mật trong tài khoản GitHub của bạn, dùng được trên mọi máy.</p>
+  <ol><li>Mở <a href="https://github.com/settings/tokens/new?scopes=gist&description=Vo%20tieng%20Anh" target="_blank" rel="noopener" style="color:var(--pen)">trang tạo mã của GitHub</a>. Chỉ tích quyền <b>gist</b> (đã chọn sẵn).</li><li>Chọn thời hạn, bấm <b>Generate token</b> rồi sao chép mã.</li><li>Dán mã vào ô dưới đây và bấm Kết nối.</li></ol>
+  <form class="row" id="gfm" style="margin-top:12px"><label for="gtk">Mã GitHub</label><input type="password" id="gtk" autocomplete="off" spellcheck="false"><button class="main">Kết nối</button></form><p class="say" id="ger" role="alert"></p>
+  <p class="soft">Mã chỉ lưu trong trình duyệt này và chỉ gửi tới GitHub. Đừng gửi mã cho ai, và đừng kết nối trên máy dùng chung.</p></div></div>
+ <div class="set"><h3>Nhắc học</h3><p>Thêm một lịch lặp lại vào điện thoại. Tới giờ là điện thoại báo, kể cả khi web đang đóng.</p>
+  <div class="row" style="margin-top:12px"><span class="pair"><label for="rt">Giờ học</label><input type="time" id="rt" value="20:30"></span><span class="pair"><label for="rd">Lặp lại</label><select id="rd"><option value="DAILY">Mỗi ngày<option value="WEEKLY;BYDAY=MO,TU,WE,TH,FR">Thứ Hai đến thứ Sáu</select></span></div>
+  <div class="row" style="margin-top:12px"><a class="btn main" id="gcal" target="_blank" rel="noopener">Thêm vào Google Calendar</a><button type="button" id="ics">Tải tệp lịch (iPhone, Outlook)</button></div>
+  <p class="soft">Muốn đổi giờ thì xóa lịch cũ trong ứng dụng lịch rồi thêm lại.</p></div>
+ <div class="set"><h3>Sao lưu bằng tệp</h3><div class="row" style="margin-top:12px"><button type="button" id="bk">Sao lưu tiến độ</button><button type="button" id="rs">Khôi phục từ tệp</button><input type="file" id="rf" accept="application/json,.json" hidden><span class="soft" id="bm" aria-live="polite"></span></div></div>
+ <div class="set"><h3>Học lại từ đầu</h3><div class="row" id="rz" style="margin-top:4px"><button type="button" class="link" data-a="reset">Xóa tiến độ, học lại từ đầu</button></div></div>
+</section>
 <p class="soft" style="font-size:13px;margin-top:16px">Từ vựng dựa trên bộ dữ liệu <a href="https://github.com/11a4phanxuanduong-prog/vocab-flashcard" style="color:inherit">VocabUp</a> (CC BY-SA 4.0, nghĩa và câu mẫu do AI soạn, đã chỉnh sửa), phiên âm từ thichhoc-dict. Dữ liệu từ vựng ở đây cũng theo CC BY-SA 4.0.</p>
 </main>
 <script>{
@@ -115,8 +136,40 @@ const DOCS=['set','les','A1','A2','B1','B2'];
 let P=Object.fromEntries(DOCS.map(d=>[d,{}]));
 const merge=(a,b)=>{for(const k in b||{})if(Array.isArray(b[k])&&(!a[k]||b[k][2]>a[k][2]))a[k]=b[k];return a};
 try{const o=JSON.parse(localStorage.getItem('vo-ta')||'{}');DOCS.forEach(d=>merge(P[d],o[d]))}catch{}
-const put=(doc,k,v,due='')=>{P[doc][k]=[v,due,Date.now()];try{localStorage.setItem('vo-ta',JSON.stringify(P))}catch{$('save').textContent='Trình duyệt không cho lưu tiến độ'}};
-async function connect(){$('save').textContent='Lưu trên trình duyệt này';navigator.storage?.persist?.().catch(()=>{})}
+const put=(doc,k,v,due='')=>{P[doc][k]=[v,due,Date.now()];try{localStorage.setItem('vo-ta',JSON.stringify(P))}catch{$('save').textContent='Trình duyệt không cho lưu tiến độ'};later()};
+/* ---------- đồng bộ qua Gist bí mật của chính người học ---------- */
+const GF='vo-tieng-anh-tien-do.json';let gh=null,timer=0,busy=false,again=false;
+try{gh=JSON.parse(localStorage.getItem('vo-ta-gh')||'null')}catch{}
+const keepGh=()=>{try{gh?localStorage.setItem('vo-ta-gh',JSON.stringify(gh)):localStorage.removeItem('vo-ta-gh')}catch{}};
+const later=()=>{if(gh){clearTimeout(timer);timer=setTimeout(sync,8000)}};
+async function api(path,token,opt={}){const x=await fetch('https://api.github.com'+path,{cache:'no-store',...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token}});if(!x.ok)throw Object.assign(Error('HTTP '+x.status),{status:x.status});return x.json()}
+const why=e=>e.status===401?'Mã không đúng hoặc đã hết hạn. Hãy tạo mã mới và kết nối lại.':e.status===403||e.status===404?'GitHub từ chối. Kiểm tra mã đã có quyền gist chưa.':e.bad?'Tệp sao lưu trên GitHub bị hỏng nên web không ghi đè. Tiến độ trên máy này vẫn còn.':'Chưa kết nối được GitHub. Web sẽ tự thử lại.';
+const stat=(t,bad)=>{$('save').textContent=!gh?'Lưu trên trình duyệt này':bad?'Chưa đồng bộ được':t;$('gst').textContent=bad||t;$('gst').className=bad?'say':'good';$('gon').hidden=!gh;$('goff').hidden=!!gh};
+async function remote(g){const x=g.files?.[GF];if(!x)return{};const t=x.truncated?await (await fetch(x.raw_url)).text():x.content;try{const o=JSON.parse(t);if(!o||typeof o!=='object')throw 0;return o}catch{throw Object.assign(Error(),{bad:true})}}
+const flat=o=>DOCS.map(d=>Object.keys(o[d]||{}).sort().map(k=>k+':'+o[d][k][2]).join()).join('|');
+async function sync(){
+ if(!gh)return;if(busy){again=true;return}busy=true;clearTimeout(timer);const g=gh;
+ try{stat('Đang đồng bộ...');const o=await remote(await api('/gists/'+g.id,g.token)),was=flat(P);
+  DOCS.forEach(d=>merge(P[d],o[d]));
+  if(flat(P)!==was){try{localStorage.setItem('vo-ta',JSON.stringify(P))}catch{}if(S&&!S.touched&&(tab==='g'||tab==='w')){S=null;show(tab)}else if(tab!=='s')heads()}
+  if(flat(P)!==flat(o))await api('/gists/'+g.id,g.token,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(P)}}})});
+  if(gh===g){const d=new Date();stat(`Đã đồng bộ lúc ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)}}
+ catch(e){if(gh===g){stat('',why(e));if(!e.status&&!e.bad)timer=setTimeout(sync,60000)}}
+ busy=false;if(again){again=false;later()}}
+async function link(token){let id=null;
+ for(let p=1;p<=5&&!id;p++){const l=await api('/gists?per_page=100&page='+p,token);id=l.find(g=>g.files[GF])?.id;if(l.length<100)break}
+ if(!id)id=(await api('/gists',token,{method:'POST',body:JSON.stringify({description:'Tiến độ Vở tiếng Anh',public:false,files:{[GF]:{content:JSON.stringify(P)}}})})).id;
+ gh={token,id};keepGh();await sync()}
+const connect=async()=>{navigator.storage?.persist?.().catch(()=>{});stat('');if(gh)sync()};
+/* ---------- chuỗi ngày học ---------- */
+const did=n=>P.set['q'+day(n)]?.[0]||0;
+const streak=()=>{let n=did(0)?0:-1,c=0;while(did(n)){c++;n--}return c};
+const bump=()=>put('set','q'+day(),did(0)+1);
+/* ---------- lịch nhắc học ---------- */
+function cal(){const [h,m]=($('rt').value||'20:30').split(':'),rule='RRULE:FREQ='+$('rd').value,d=new Date(),p=n=>String(n).padStart(2,'0');d.setHours(+h,+m,0,0);if(d<new Date())d.setDate(d.getDate()+1);if($('rd').value!=='DAILY')while([0,6].includes(d.getDay()))d.setDate(d.getDate()+1);
+ const f=x=>`${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`,e=new Date(+d+20*6e4),url=location.origin+location.pathname;
+ $('gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Học tiếng Anh 20 phút',dates:f(d)+'/'+f(e),recur:rule,ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:'Mở vở: '+url});
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vo tieng Anh//VI','BEGIN:VEVENT','UID:vo-tieng-anh-'+(+d)+'@github.io','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+f(d),'DTEND:'+f(e),rule,'SUMMARY:Học tiếng Anh 20 phút','URL:'+url,'DESCRIPTION:Mở vở: '+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Đến giờ học tiếng Anh','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')}
 const get=(k,def)=>P.set[k]?P.set[k][0]:def;
 
 /* ---------- so câu trả lời ---------- */
@@ -222,6 +275,7 @@ const item=()=>{const k=S.q[0];if(k===undefined)return null;
 
 function heads(){
  if(!G.length)return;
+ const sk=streak(),nq=did(0);$('today').textContent=nq?`Hôm nay đã làm ${nq} câu. Chuỗi ${sk} ngày liên tiếp.`:sk?`Hôm nay chưa học. Làm 1 câu để giữ chuỗi ${sk} ngày.`:'Hôm nay chưa học. Làm thử câu đầu tiên nhé.';
  const n=S?.t==='g'?S.n:curL(),a=G[n*PER],names=[...new Set(G.slice(n*PER,n*PER+PER).map(g=>g[0]))];
  $('lt').textContent=`Bài ${n+1}: ${names.join(', ')}`;$('lc').textContent=`Đã qua ${[...Array(lessons()).keys()].filter(doneL).length}/${lessons()} bài`;
  $('les').innerHTML=[...Array(lessons()).keys()].map(i=>`<button type="button" data-l="${i}" class="${i===n?'on':doneL(i)?'done':''}" ${openL(i)?'':'disabled'} aria-label="Bài ${i+1}${doneL(i)?', đã qua':openL(i)?'':', chưa mở'}">${i+1}</button>`).join('');
@@ -248,7 +302,7 @@ function draw(focus=true){
  $('ans').oninput=e=>{S.typed=e.target.value;S.touched=true;if(!S.typed)document.querySelectorAll('[data-chip]').forEach(x=>x.disabled=false);keep()};
  $('fm').onsubmit=e=>{e.preventDefault();S.state==='right'?next():check()};
  acts();if(S.state==='wrong'){helpFor(it);feed(it)}if(S.state==='right'){helpFor(it);feed(it)}
- if(focus&&tab!=='s'&&!(it.chips&&innerWidth<960))$('ans').focus({preventScroll:true})}
+ if(focus&&tab!=='s'&&tab!=='c'&&!(it.chips&&innerWidth<960))$('ans').focus({preventScroll:true})}
 const linkPos=p=>p.split(', ').map(x=>D.some(d=>d[0]===x)?`<span title="${esc(D.find(d=>d[0]===x)[2])}">${esc(D.find(d=>d[0]===x)[1].toLowerCase())}</span>`:x==='n'?'danh từ':x==='v'?'động từ':esc(x)).join(', ');
 function acts(){const r=S.state==='right';$('act').innerHTML=r?`<button class="main" type="submit">Câu tiếp theo</button><button type="button" data-a="say">Nghe lại</button><button type="button" data-a="retry">Làm lại câu này</button>`:
  `<button class="main" type="submit">Kiểm tra</button>${S.state==='wrong'?(S.shown?'':`<button type="button" data-a="show">Xem đáp án</button>`):`<button type="button" data-a="dunno">Không nhớ</button>`}${S.mode==='set'&&item().kind==='t'&&S.state==='ask'?'<button type="button" class="link" data-a="known">Đã biết rõ, bỏ qua từ này</button>':''}`}
@@ -279,6 +333,7 @@ function check(blank){
  S.try++;S.last=blank?'':v;if(v&&!blank)S.err=v;const first=S.state!=='wrong';S.state='wrong';if(blank&&(it.kind==='t'||it.kind==='c'))S.shown=true;
  helpFor(it);feed(it);acts();keep();$('ans').select();if(innerWidth<960&&first)$('fb').scrollIntoView({block:'center'})}
 function next(){
+ bump();
  const k=S.q.shift(),miss=S.try>0;
  if(miss){S.q.push(k);(S.again=S.again||[]).push(k)}else{S.ok++}
  if(typeof k==='string'&&S.t==='w'){const i=k.lastIndexOf('|'),w=byKey[k.slice(0,i)],c=card(w);
@@ -302,12 +357,12 @@ const go=()=>{heads();draw()};
 /* ---------- chuyển trang vở ---------- */
 const held={};
 function show(t){
- if(S)held[S.t]=S;tab=t;scrollTo(0,0);for(const x of'gws'){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}
- $('work').hidden=t==='s';if(t==='s'){list();return}
+ if(S)held[S.t]=S;tab=t;scrollTo(0,0);for(const x of'gwsc'){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}
+ $('work').hidden=t==='s'||t==='c';if(t==='s'){list();return}if(t==='c'){cal();return}
  if(S&&!S.touched)delete held[S.t];S=held[t]||null;if(!S)t==='g'?startL(curL()):startW();heads();draw()}
 const pack=()=>({v:3,tab,S,held});
 function keep(){try{sessionStorage.setItem('vo-ta-cur',JSON.stringify(pack()))}catch{}}
-for(const x of'gws')$('t-'+x).onclick=()=>show(x);
+for(const x of'gwsc')$('t-'+x).onclick=()=>show(x);
 $('les').onclick=e=>{const b=e.target.closest('[data-l]');if(b){startL(+b.dataset.l);heads();draw()}};
 $('wles').onclick=e=>{const b=e.target.closest('[data-w]');if(b){const l=$('lv').value;startSet(l,+b.dataset.w,doneW(l,+b.dataset.w));go()}};
 $('lv').onchange=e=>{put('set','lv',e.target.value);startW();heads();draw(false)};
@@ -342,13 +397,19 @@ async function boot(saved){
  try{[G,D,X,W]=await Promise.all(['grammar','glossary','exercises','words'].map(f=>fetch(f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})))}
  catch{$('card').innerHTML='<p>Không tải được dữ liệu bài học. Kiểm tra mạng rồi mở lại trang.</p>';$('save').textContent='';return}
  W.forEach(w=>byKey[w[0]]=w);$('f2').innerHTML='<option value="">Tất cả'+[...new Set(W.map(w=>w[7]))].sort((a,b)=>a.localeCompare(b,'vi')).map(t=>`<option>${esc(t)}`).join('');
+ $('rt').value=get('rt','20:30');$('rd').value=get('rd','DAILY');
  let o=saved;if(!o?.tab)try{o=JSON.parse(sessionStorage.getItem('vo-ta-cur')||'null')}catch{}
  const good=s=>s&&Array.isArray(s.q)&&o.v===3&&s.q.every(k=>typeof k==='number'?X[k]:byKey[k.slice(0,k.lastIndexOf('|'))]);
  if(o?.held)for(const k in o.held)if(good(o.held[k]))held[k]=o.held[k];if(good(o?.S)){S=o.S;held[S.t]=S}
  show(o?.tab||'g');connect()}
 $('bk').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='tien-do-tieng-anh-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('bm').textContent='Đã tạo tệp sao lưu.'};
 $('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!DOCS.some(d=>o[d]&&typeof o[d]==='object'))throw 0;DOCS.forEach(d=>merge(P[d],o[d]));localStorage.setItem('vo-ta',JSON.stringify(P));for(const k in held)delete held[k];S=null;show(tab);$('bm').textContent='Đã khôi phục tiến độ.'}catch{$('bm').textContent='Tệp này không phải tệp sao lưu của trang.'}};
+$('gfm').onsubmit=async e=>{e.preventDefault();const t=$('gtk').value.trim(),b=e.target.querySelector('button');if(!t){$('ger').textContent='Dán mã vào ô trước đã.';return}b.disabled=true;$('ger').textContent='';try{await link(t);$('gtk').value=''}catch(x){$('ger').textContent=why(x).replace(' Web sẽ tự thử lại.',' Kiểm tra mạng rồi thử lại.')}b.disabled=false};
+$('gsy').onclick=()=>sync();$('gof').onclick=()=>{gh=null;keepGh();clearTimeout(timer);stat('')};
+for(const i of['rt','rd'])$(i).onchange=()=>{put('set',i,$(i).value);cal()};
+$('ics').onclick=()=>{const u=URL.createObjectURL(new Blob([cal()],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='nhac-hoc-tieng-anh.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+document.addEventListener('visibilitychange',()=>{if(gh)sync()});addEventListener('online',()=>{if(gh)sync()});
+$('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!DOCS.some(d=>o[d]&&typeof o[d]==='object'))throw 0;DOCS.forEach(d=>merge(P[d],o[d]));localStorage.setItem('vo-ta',JSON.stringify(P));later();for(const k in held)delete held[k];S=null;show(tab);if(tab==='c')heads();$('bm').textContent='Đã khôi phục tiến độ.'}catch{$('bm').textContent='Tệp này không phải tệp sao lưu của trang.'}};
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 boot();
 }</script>

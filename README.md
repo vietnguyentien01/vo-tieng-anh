@@ -22,7 +22,7 @@ Mở http://localhost:8000. Trang là HTML, CSS và JavaScript thuần, không c
 
 Cứ 5 điểm ngữ pháp là một bài. Khi thêm bài, thêm mã mới vào `LID` trong `index.html` và giữ nguyên các mã cũ để không lệch tiến độ đã lưu.
 
-Tiến độ học lưu trong trình duyệt. Dùng nút "Sao lưu tiến độ" và "Khôi phục từ tệp" để chuyển sang máy khác.
+Tiến độ học lưu trong trình duyệt. Ở tab Cài đặt có thể bật đồng bộ qua một Gist bí mật (cần mã GitHub chỉ có quyền `gist`, mã chỉ lưu trong trình duyệt), tải tệp sao lưu, và tạo lịch nhắc học. Không đưa mã GitHub vào repo.
 
 ## Nguồn và giấy phép
 
