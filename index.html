@@ -46,6 +46,8 @@ main{padding-block:22px 64px}
 .les button{flex:none;width:44px;padding:0;border-color:var(--line)}
 .les button.done{background:var(--tint);color:var(--ok);border-color:var(--ok)}
 .les button.on{background:var(--cover);color:#fff;border-color:var(--cover)}
+/* máy dùng chuột: hiện hết số bài, không cần kéo ngang */
+@media(hover:hover) and (pointer:fine){.les{flex-wrap:wrap;overflow:visible}.les button{width:40px;min-height:38px}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{font-size:21px;font-weight:400;background:var(--bg);padding:4px 14px}.chips button:disabled{opacity:.3}
 /* trang vở có ô ly và lề đỏ */
 .sheet{position:relative;border:1.5px solid var(--line);border-radius:4px 12px 12px 4px;padding:20px 18px 22px 46px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 -1px/100% 32px,linear-gradient(90deg,var(--line) 1px,transparent 1px) -1px 0/32px 100%,var(--bg)}
