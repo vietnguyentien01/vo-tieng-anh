@@ -22,7 +22,8 @@ Mở http://localhost:8000. Trang là HTML, CSS và JavaScript thuần, không c
 
 Cứ 5 điểm ngữ pháp là một bài. Khi thêm bài, thêm mã mới vào `LID` trong `index.html` và giữ nguyên các mã cũ để không lệch tiến độ đã lưu.
 
-Tiến độ học lưu trong trình duyệt. Ở tab Cài đặt có thể bật đồng bộ qua một Gist bí mật (cần mã GitHub chỉ có quyền `gist`, mã chỉ lưu trong trình duyệt), tải tệp sao lưu, và tạo lịch nhắc học. Không đưa mã GitHub vào repo.
+Tiến độ học lưu trong trình duyệt. Khi đăng nhập Google, tiến độ tự đồng bộ qua Firebase (Firestore, đường dẫn `users/{uid}/p/*`).
+Cấu hình Firebase trong `index.html` là công khai theo thiết kế; quyền đọc ghi do `firestore.rules` quyết định: mỗi người chỉ truy cập dữ liệu của mình.
 
 ## Nguồn và giấy phép
 
