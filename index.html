@@ -59,6 +59,7 @@ dl{margin:12px 0 0;display:grid;gap:10px}dt{font-size:14px;color:var(--soft)}dd{
 .f{font-weight:700;color:var(--pen)}
 .term{min-height:0;border:0;border-bottom:2px dotted var(--red);border-radius:0;padding:0 1px;font-weight:700;color:var(--pen)}
 .note{background:var(--bg);border-radius:8px;padding:10px 14px;margin-top:10px}.note em{font-style:normal;font-weight:700;color:var(--red)}
+.help.ok{border-top-color:var(--ok)}
 .find{width:100%;min-height:48px;border:1.5px solid var(--pen);border-radius:6px;background:var(--bg);padding:8px 12px;margin-top:6px}
 .res{display:grid;gap:10px;margin-top:12px}
 .item{border-bottom:1.5px solid var(--line);padding-bottom:12px}.help .item:last-child{border:0}
@@ -176,28 +177,31 @@ function draw(focus=true){
  `<form id="fm"><input id="ans" class="hand" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" value="${esc(S.typed)}"><div id="fb"></div><div class="row" id="act"></div></form>`;
  $('ans').oninput=e=>{S.typed=e.target.value;S.touched=true;keep()};
  $('fm').onsubmit=e=>{e.preventDefault();S.state==='right'?next():check()};
- acts();if(S.state==='wrong'){helpFor(it);feed(it)}if(S.state==='right')feed(it);
+ acts();if(S.state==='wrong'){helpFor(it);feed(it)}if(S.state==='right'){helpFor(it);feed(it)}
  if(focus&&tab!=='s')$('ans').focus({preventScroll:true})}
 const linkPos=p=>p.split(', ').map(x=>D.some(d=>d[0]===x)?`<span title="${esc(D.find(d=>d[0]===x)[2])}">${esc(D.find(d=>d[0]===x)[1].toLowerCase())}</span>`:x==='n'?'danh từ':x==='v'?'động từ':esc(x)).join(', ');
 function acts(){const r=S.state==='right';$('act').innerHTML=r?`<button class="main" type="submit">Câu tiếp theo</button><button type="button" data-a="say">Nghe lại</button>`:
  `<button class="main" type="submit">Kiểm tra</button>${S.state==='wrong'?(S.shown?'':`<button type="button" data-a="show">Xem đáp án</button>`):`<button type="button" data-a="dunno">Không nhớ</button>`}${S.t==='w'&&S.state==='ask'?'<button type="button" class="link" data-a="known">Đã biết rõ, bỏ qua từ này</button>':''}`}
 function feed(it){const f=$('fb');
- if(S.state==='right'){const g=it.g;$('ans').readOnly=true;f.innerHTML=`<p class="good">Đúng rồi!${S.try?' Câu này sẽ quay lại ở cuối bài để bạn làm lần nữa mà không nhìn gợi ý.':''}</p><p style="margin:6px 0">${S.t==='w'?`<b>${esc(it.w[1])}</b> ${esc(it.w[2])}<br>`:''}<span class="hand" style="font-size:22px">${esc(it.full)}</span></p><p class="soft" style="margin-bottom:12px">Đọc to câu này một lần rồi hãy sang câu mới.</p>`;return}
+ if(S.state==='right'){const g=it.g;$('ans').readOnly=true;f.innerHTML=`<p class="good">Đúng rồi!${S.try?' Câu này sẽ quay lại ở cuối bài để bạn làm lần nữa mà không nhìn gợi ý.':''}</p><p style="margin:6px 0">${S.t==='w'?`<b>${esc(it.w[1])}</b> ${esc(it.w[2])}<br>`:''}<span class="hand" style="font-size:22px">${esc(it.full)}</span></p><p class="soft" style="margin-bottom:12px">Đọc to câu này một lần, xem lại ngữ pháp và chú thích, rồi hãy sang câu mới.</p>`;return}
  const best=it.right.map(r=>marks(S.last||'',r)).sort((a,b)=>b.miss-a.miss)[0],target=it.right[0];
  f.innerHTML=`<p class="say">${S.last?"Chưa đúng. Xem phần giải thích rồi tự sửa lại nhé.":"Không sao. Xem phần giải thích rồi thử lại nhé."}</p>${S.last&&S.t==='g'?`<p class="mark hand" aria-label="Bài đã chấm">${best.html}</p>`:''}${S.shown?`<p style="margin-bottom:10px">Đáp án: <b>${esc(target)}</b><br><span class="soft">Gõ lại đáp án để đi tiếp.</span></p>`:S.try>1?`<p style="margin-bottom:10px">Gợi ý chữ đầu: <b class="hand" style="font-size:21px">${esc(hintOf(target))}</b></p>`:''}`}
 const POSG={n:['Số nhiều','a / an'],v:['Thêm -s với he / she / it','Quá khứ đơn'],adj:['Vị trí tính từ'],adv:['Vị trí trạng từ cách thức'],prep:['V-ing sau giới từ'],conj:['because / so'],'modal v':['can / could'],det:['the']};
-function helpFor(it){const h=$('help');let b;
- if(it.g)b=`<h2 style="margin-bottom:12px">Ngữ pháp của câu này</h2>${gram(it.g)}`;
+// các chú thích có trong công thức của một điểm ngữ pháp
+const termsOf=g=>{const f=t=>[...t.matchAll(tre)].map(m=>TERMS.find(x=>x[0]===m[0])[1]);const a=[...new Set(f(g[3]))];return(a.length?a:[...new Set([...f(g[1]),...f(g[2])])]).slice(0,4)};
+const notes=g=>{const t=termsOf(g);return t.length?`<h3 style="margin:16px 0 0">Chú thích</h3>${t.map(termNote).join('')}`:''};
+function helpFor(it){const h=$('help'),ok=S.state==='right',open=ok||S.shown;h.classList.toggle('ok',ok);let b;
+ if(it.g)b=`<h2 style="margin-bottom:12px">${ok?'Vì sao câu này đúng':'Ngữ pháp của câu này'}</h2>${gram(it.g)}${notes(it.g)}`;
  else{const ps=it.w[3].split(', '),irr=G.filter(g=>g[0]==='Động từ bất quy tắc'&&ps.includes('v')&&new RegExp('(^|[ ·])'+it.w[1].replace(/[^a-z ]/gi,'')+'(-| |$)').test(g[3])),rel=irr.length?irr:G.filter(g=>(POSG[ps[0]]||[]).includes(g[1]));
-  b=`<h2 style="margin-bottom:12px">Ghi nhớ từ này</h2>${S.shown?wordItem(it.w):`<p>Câu mẫu: <span class="hand" style="font-size:21px">${esc(it.w[5]).replace(new RegExp('\\b'+it.w[1].slice(0,Math.max(3,it.w[1].length-2)).replace(/[^a-z ]/gi,'.')+'[a-z]*','gi'),'_____')}</span></p>`}${ps.map(p=>termNote(p==='n'?'n / N':p==='v'?'V':p)).slice(0,2).join('')}${rel.slice(0,1).map(g=>'<h3 style="margin:16px 0 8px">Dùng loại từ này thế nào</h3>'+gram(g)).join('')}`}
- h.innerHTML=b+`<label for="hq" style="display:block;margin-top:14px"><b>Vẫn chưa hiểu? Tìm trong ngữ pháp và chú thích</b></label><input class="find" id="hq" type="search" autocomplete="off" placeholder="ví dụ: động từ, V3, mạo từ"><div class="res" id="hr"></div>`;
+  b=`<h2 style="margin-bottom:12px">Ghi nhớ từ này</h2>${open?wordItem(it.w):`<p>Câu mẫu: <span class="hand" style="font-size:21px">${esc(it.w[5]).replace(new RegExp('\\b'+it.w[1].slice(0,Math.max(3,it.w[1].length-2)).replace(/[^a-z ]/gi,'.')+'[a-z]*','gi'),'_____')}</span></p>`}${ps.map(p=>termNote(p==='n'?'n / N':p==='v'?'V':p)).slice(0,2).join('')}${rel.slice(0,1).map(g=>'<h3 style="margin:16px 0 8px">Dùng loại từ này thế nào</h3>'+gram(g)).join('')}`}
+ h.innerHTML=b+`<label for="hq" style="display:block;margin-top:14px"><b>${ok?'Muốn xem thêm?':'Vẫn chưa hiểu?'} Tìm trong ngữ pháp và chú thích</b></label><input class="find" id="hq" type="search" autocomplete="off" placeholder="ví dụ: động từ, V3, mạo từ"><div class="res" id="hr"></div>`;
  $('hq').oninput=e=>$('hr').innerHTML=search(e.target.value);
  h.hidden=false;$('work').classList.add('has')}
 const same=(a,b)=>norm(a)===norm(b);
 function check(blank){
  const it=item(),v=$('ans').value.trim();if(!v&&!blank){$('fb').innerHTML='<p class="say" style="margin-bottom:10px">Gõ câu trả lời trước đã. Nếu không nhớ, bấm "Không nhớ".</p>';return}
  S.touched=true;
- if(!blank&&it.right.some(r=>same(r,v)||S.t==='w'&&(UK[norm(v)]===norm(r)||norm(r)==='a an'&&['a','an'].includes(norm(v))))){S.state='right';S.last='';$('help').hidden=true;$('work').classList.remove('has');feed(it);acts();speak(S.t==='w'?it.w[1]:it.full);keep();$('act').querySelector('.main').focus({preventScroll:true});$('card').scrollIntoView({block:'nearest'});return}
+ if(!blank&&it.right.some(r=>same(r,v)||S.t==='w'&&(UK[norm(v)]===norm(r)||norm(r)==='a an'&&['a','an'].includes(norm(v))))){S.state='right';S.last='';helpFor(it);feed(it);acts();speak(S.t==='w'?it.w[1]:it.full);keep();$('act').querySelector('.main').focus({preventScroll:true});$('card').scrollIntoView({block:'nearest'});return}
  if(S.t==='w'&&!blank&&S.state==='ask'){ // từ khác nhưng cùng nghĩa thì không tính sai
   const seg=s=>s.split(/[;,]/).map(x=>x.replace(/\(.*?\)/g,'').trim()).filter(Boolean),o=W.find(w=>same(w[1],v)&&w[0]!==it.w[0]&&seg(w[4]).some(x=>seg(it.vi).includes(x)));
   if(o){$('fb').innerHTML=`<p style="margin-bottom:10px"><b>${esc(v)}</b> cũng gần nghĩa, nhưng ở đây cần từ bắt đầu bằng "${esc(it.w[1][0])}". Lần này không tính là sai.</p>`;return}}
